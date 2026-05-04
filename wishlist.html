@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Wishlist</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/buyer.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">EstateEase <span>Buyer</span></div>
+  <ul class="nav-links">
+    <li><a class="nav-btn" href="buyer-dashboard.html">Dashboard</a></li>
+    <li><a class="nav-btn" href="listing.html">Listings</a></li>
+    <li><a class="nav-btn active" href="wishlist.html">Wishlist</a></li>
+    <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+    <li onclick="location.href='profile.html'" style="cursor:pointer">
+      <img id="navAvatar" src="assets/avatars/a-1.png" class="nav-avatar">
+    </li>
+    <li><button class="nav-btn logout" onclick="buyerLogout()">Sign Out</button></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>My Wishlist</h1>
+  <p>Properties you have saved</p>
+</div>
+
+<div class="property-section">
+  <div class="property-grid" id="wishlistGrid"></div>
+</div>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+    <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+</footer>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="js/buyer-common.js"></script>
+<script src="js/wishlist.js"></script>
+</body>
+</html>

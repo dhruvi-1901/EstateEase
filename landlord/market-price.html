@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Market Prices</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/landlord.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Market Prices</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" id="back-link" href="#">← Back to Dashboard</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-header">
+    <h1>Property Market Price Guide</h1>
+    <p>Current average property rates across major Indian cities</p>
+  </div>
+
+  <div class="filters">
+    <select onchange="filterCity(this.value)" id="city-filter">
+      <option value="all">All Cities</option>
+    </select>
+    <select onchange="filterType(this.value)">
+      <option value="all">All Types</option>
+      <option value="house">House / Apartment</option>
+      <option value="plot">Plot / Land</option>
+      <option value="rental">Rental</option>
+    </select>
+    <input class="filter-input" type="text"
+      placeholder="Search city…" oninput="searchCity(this.value)">
+  </div>
+
+  <!-- SUMMARY STAT CARDS -->
+  <div class="stat-grid" style="margin-top:0">
+    <div class="stat-card teal">
+      <div class="stat-icon">🏠</div>
+      <div class="stat-val">₹14,200</div>
+      <div class="stat-label">Avg House/sqft</div>
+      <div class="stat-sub">Across all cities</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-icon">🌍</div>
+      <div class="stat-val">₹8,500</div>
+      <div class="stat-label">Avg Plot/sqft</div>
+      <div class="stat-sub">Across all cities</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon">🔑</div>
+      <div class="stat-val">₹42</div>
+      <div class="stat-label">Avg Rental/sqft</div>
+      <div class="stat-sub">Per month</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon">📍</div>
+      <div class="stat-val">10</div>
+      <div class="stat-label">Cities Listed</div>
+      <div class="stat-sub">Major metros</div>
+    </div>
+  </div>
+
+  <!-- PRICE TABLE -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <h2>City-wise Price Guide</h2>
+      <span style="font-size:12px;color:#6b8f8b">
+        Last updated: January 2026 &nbsp;·&nbsp; Source: Industry average
+      </span>
+    </div>
+    <div class="card-box">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>City</th>
+              <th>State</th>
+              <th>🏠 House / Apt (₹/sqft)</th>
+              <th>🌍 Plot / Land (₹/sqft)</th>
+              <th>🔑 Rental (₹/sqft/mo)</th>
+              <th>Trend</th>
+            </tr>
+          </thead>
+          <tbody id="price-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAR CHART SECTION -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <h2>House Price Comparison</h2>
+    </div>
+    <div class="card-box">
+      <div style="padding:20px" id="bar-chart"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <script src="../js/market-price.js"></script>
+</body>
+</html>

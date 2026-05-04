@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Add Property</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/landlord.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Landlord</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" href="landlord-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn" href="landlord-properties.html">My Properties</a></li>
+      <li><a class="nav-btn active" href="landlord-add-property.html">+ Add Property</a></li>
+      <li><a class="nav-btn" href="landlord-requests.html">Requests</a></li>
+      <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+      <li><a class="nav-btn" href="landlord-profile.html">Profile</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>Add New Property</h1>
+    <p>Submit a listing for admin review. It will go live once approved.</p>
+  </div>
+
+  <div class="form-card">
+
+    <div class="form-section-title">Property Details</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Property Title *</label>
+        <input class="form-input" type="text" id="prop-title"
+          placeholder="e.g. 3BHK Sea View Apartment">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-input" id="prop-category" onchange="toggleRentField()">
+          <option value="">Select Type</option>
+          <option value="house">House / Apartment</option>
+          <option value="plot">Plot / Land</option>
+          <option value="rental">Rental</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Location / City *</label>
+        <input class="form-input" type="text" id="prop-location"
+          placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Address</label>
+        <input class="form-input" type="text" id="prop-address"
+          placeholder="Street, Area, City">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Price (₹) *</label>
+        <input class="form-input" type="number" id="prop-price"
+          placeholder="e.g. 8500000">
+      </div>
+      <div class="form-group" id="bhk-group">
+        <label class="form-label">BHK</label>
+        <select class="form-input" id="prop-bhk">
+          <option value="">Select BHK</option>
+          <option value="1">1 BHK</option>
+          <option value="2">2 BHK</option>
+          <option value="3">3 BHK</option>
+          <option value="4">4 BHK</option>
+          <option value="5">5+ BHK</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Area (sq ft)</label>
+        <input class="form-input" type="number" id="prop-area"
+          placeholder="e.g. 1200">
+      </div>
+      <div class="form-group" id="rent-group" style="display:none">
+        <label class="form-label">Monthly Rent (₹)</label>
+        <input class="form-input" type="number" id="prop-rent"
+          placeholder="e.g. 25000">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" id="prop-desc" rows="3"
+        placeholder="Describe the property…"
+        style="resize:vertical;min-height:80px"></textarea>
+    </div>
+
+    <div class="form-section-title" style="margin-top:16px">Property Images</div>
+    <div class="form-group">
+      <label class="file-label">Upload Images (max 5, JPG/PNG)</label>
+      <input class="file-input" type="file" id="prop-images"
+        accept=".jpg,.jpeg,.png" multiple>
+      <p style="font-size:11px;color:#6b8f8b;margin-top:4px">
+        First image will be used as the main display photo
+      </p>
+    </div>
+
+    <div class="form-err" id="form-err" style="display:none"></div>
+
+    <div style="display:flex;gap:12px;margin-top:6px">
+      <button class="btn btn-primary" onclick="submitProperty()">
+        Submit for Review
+      </button>
+      <a class="btn btn-ghost" href="landlord-properties.html">Cancel</a>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/landlord-add-property.js"></script>
+</body>
+</html>

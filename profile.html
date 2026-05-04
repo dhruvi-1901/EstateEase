@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Profile</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/buyer.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">EstateEase <span>Buyer</span></div>
+  <ul class="nav-links">
+    <li><a class="nav-btn" href="buyer-dashboard.html">Dashboard</a></li>
+    <li><a class="nav-btn" href="listing.html">Listings</a></li>
+    <li><a class="nav-btn" href="wishlist.html">Wishlist</a></li>
+    <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+    <li onclick="location.href='profile.html'" style="cursor:pointer">
+      <img id="navAvatar" src="assets/avatars/a-1.png" class="nav-avatar">
+    </li>
+    <li><button class="nav-btn logout" onclick="buyerLogout()">Sign Out</button></li>
+  </ul>
+</nav>
+
+<div class="profile-wrap">
+
+  <div class="profile-top">
+    <img id="profileAvatar" src="assets/avatars/a-1.png" class="profile-avatar-img">
+    <div>
+      <div class="profile-name" id="profileName">—</div>
+      <div class="profile-email" id="profileEmail">—</div>
+      <div class="profile-badge">Buyer Account</div>
+      <button style="margin-top:10px;padding:7px 16px;border:none;border-radius:8px;background:#2F6F73;color:#fff;cursor:pointer;font-size:13px;font-weight:700" onclick="openAvatarPopup()">Change Avatar</button>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+
+    <div class="profile-card">
+      <h3>Basic Information</h3>
+      <label>Phone</label>
+      <input class="form-input" id="inputMobile" type="text" placeholder="+91 98765 43210">
+      <label>City</label>
+      <input class="form-input" id="inputCity" type="text" placeholder="Your city">
+      <label>Preferred Property Type</label>
+      <select class="form-input" id="inputType">
+        <option value="plot">Plot</option>
+        <option value="house">House / Apartment</option>
+        <option value="rental">Rental</option>
+      </select>
+      <button onclick="saveProfileInfo()">Save Changes</button>
+    </div>
+
+    <div class="profile-card">
+      <h3>KYC Details</h3>
+      <label>Aadhaar Number</label>
+      <input class="form-input" id="inputAadhaar" type="text" placeholder="12-digit number" maxlength="12">
+      <label>PAN Number</label>
+      <input class="form-input" id="inputPan" type="text" placeholder="ABCDE1234F" maxlength="10" oninput="this.value=this.value.toUpperCase()">
+      <label>Upload ID Proof</label>
+      <input type="file" id="idUpload" accept=".pdf,.jpg,.jpeg,.png" style="margin-top:4px">
+      <label>Upload Address Proof</label>
+      <input type="file" id="addressUpload" accept=".pdf,.jpg,.jpeg,.png" style="margin-top:4px">
+      <button onclick="saveKyc()">Save KYC</button>
+      <p id="kycStatus" style="font-size:12px;color:#6b8f8b;margin-top:8px"></p>
+    </div>
+
+    <div class="profile-card">
+      <h3>Your Activity</h3>
+      <div class="stat-row">Wishlist Saved <span id="wishlistCount">0</span></div>
+      <div class="stat-row">Upcoming Visits <span id="upcomingVisits">0</span></div>
+      <div class="stat-row">Completed Visits <span id="completedVisits">0</span></div>
+      <div class="stat-row">Cancelled Visits <span id="cancelledVisits">0</span></div>
+    </div>
+
+    <div class="profile-card">
+      <h3>Preferences</h3>
+      <label>Budget Min (₹)</label>
+      <input class="form-input" id="prefBudgetMin" type="number" placeholder="e.g. 4000000">
+      <label>Budget Max (₹)</label>
+      <input class="form-input" id="prefBudgetMax" type="number" placeholder="e.g. 9000000">
+      <label>Preferred Cities</label>
+      <input class="form-input" id="prefCities" type="text" placeholder="e.g. Mumbai, Pune">
+      <button onclick="savePreferences()">Save Preferences</button>
+    </div>
+
+  </div>
+
+  <div style="display:flex;gap:12px;margin-top:20px">
+    <button style="padding:10px 18px;border-radius:9px;border:none;background:#f4f6f8;color:#4a6f6b;border:1.5px solid #cfe2df;cursor:pointer;font-size:13px;font-weight:700">Change Password</button>
+    <button style="padding:10px 18px;border-radius:9px;border:none;background:#fdf0f0;color:#c0392b;border:1.5px solid #f5c6c6;cursor:pointer;font-size:13px;font-weight:700" onclick="buyerLogout()">Sign Out</button>
+  </div>
+
+</div>
+
+<!-- AVATAR POPUP -->
+<div id="avatarPopup" class="avatar-popup">
+  <div class="avatar-popup-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>Choose Avatar</h3>
+      <span style="cursor:pointer;font-size:18px;color:#888" onclick="closeAvatarPopup()">✕</span>
+    </div>
+    <div class="avatar-grid" id="avatarGrid"></div>
+    <div class="popup-buttons">
+      <button class="popup-btn-save" onclick="saveAvatar()">Save</button>
+      <button class="popup-btn-cancel" onclick="closeAvatarPopup()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+    <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+</footer>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="js/buyer-common.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Rentals</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/buyer.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">EstateEase <span>Buyer</span></div>
+  <ul class="nav-links">
+    <li><a class="nav-btn" href="buyer-dashboard.html">Dashboard</a></li>
+    <li><a class="nav-btn" href="listing.html">Listings</a></li>
+    <li><a class="nav-btn" href="wishlist.html">Wishlist</a></li>
+    <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+    <li onclick="location.href='profile.html'" style="cursor:pointer">
+      <img id="navAvatar" src="assets/avatars/a-1.png" class="nav-avatar">
+    </li>
+    <li><button class="nav-btn logout" onclick="buyerLogout()">Sign Out</button></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>Available for Rent</h1>
+  <p>Find your perfect rental property</p>
+</div>
+
+<div class="filters">
+  <select id="cityFilter"><option value="">All Cities</option></select>
+  <select id="rentFilter">
+    <option value="">All Budgets</option>
+    <option value="low">Below ₹20K/mo</option>
+    <option value="mid">₹20K – ₹35K/mo</option>
+    <option value="high">Above ₹35K/mo</option>
+  </select>
+  <button onclick="applyRentalFilter()">Apply</button>
+</div>
+
+<div class="property-section">
+  <div class="property-grid" id="rentalPageGrid"></div>
+</div>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+    <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+</footer>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="js/buyer-common.js"></script>
+<script src="js/rentals.js"></script>
+</body>
+</html>

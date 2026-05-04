@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real Estate Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+
+  <!-- Main Container -->
+  <div class="container">
+
+    <!-- Platform Intro -->
+    <header class="header">
+      <h1>EstateEase</h1>
+      <p>Find, Rent, and Manage Properties Easily</p>
+      <p>Select your role</p>
+    </header>
+
+    <!-- Role Selection -->
+    <div class="roles">
+
+      <!-- Buyer Card -->
+      <div class="role-card">
+        <h2>Buyer / Tenant</h2>
+        
+        <button onclick="selectRole('buyer')">
+          Continue as Buyer
+        </button>
+      </div>
+
+      <!-- Landlord Card -->
+      <div class="role-card">
+        <h2>Landlord / Owner</h2>
+
+        <button onclick="selectRole('landlord')">
+          Continue as Landlord
+        </button>
+      </div>
+
+    </div>
+     <button class="admin-btn" onclick="goAdmin()">
+      Continue as Administrator
+  </button>
+
+  </div>
+
+<script src="js/script.js"></script>
+<script src="js/view-details.js"></script>
+<script src="js/auth.js"></script>
+<script>
+function loadNavbarAvatar(){
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if(!user) return;
+
+const avatar =
+localStorage.getItem("avatar_" + user.email) || "a-1.png";
+
+const nav = document.getElementById("navAvatar");
+
+if(nav){
+nav.src = "assets/avatars/" + avatar;
+}
+
+}
+
+document.addEventListener("DOMContentLoaded", loadNavbarAvatar);
+function goAdmin(){
+window.location.href = "admin/admin-login.html";
+}
+</script>
+
+
+</body>
+</html>

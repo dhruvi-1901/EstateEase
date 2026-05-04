@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Admin Landlords</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Admin</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" href="admin-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn active" href="admin-landlords.html">Landlords</a></li>
+      <li><a class="nav-btn" href="admin-properties.html">Properties</a></li>
+      <li><a class="nav-btn" href="admin-users.html">Users</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>Landlord Management</h1>
+    <p>Approve, reject and manage all registered landlords</p>
+  </div>
+
+  <div class="filters">
+    <select onchange="filterByStatus(this.value)">
+      <option value="all">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+    </select>
+    <input class="filter-input" type="text"
+      placeholder="Search by name or email…"
+      oninput="filterBySearch(this.value)">
+  </div>
+
+  <div class="card-box" style="margin: 16px 30px 40px;">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>City / Address</th>
+            <th>License No.</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="landlords-tbody">
+          <tr><td colspan="7">
+            <div class="empty-state">
+              <div class="es-icon">⏳</div>
+              <div class="es-text">Loading landlords...</div>
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <div class="modal-title" id="modal-title">Landlord Profile</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/admin-landlords.js"></script>
+</body>
+</html>

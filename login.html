@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f6f8;
+    }
+    .login-box {
+      background: #fff;
+      padding: 36px 32px;
+      width: 440px;
+      max-width: 95vw;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    .login-brand    { font-size: 22px; font-weight: 800; color: #2F6F73; margin-bottom: 4px; }
+    .login-sub      { font-size: 13px; color: #6b8f8b; margin-bottom: 6px; }
+    .login-title    { font-size: 20px; font-weight: 700; color: #1F4E5A; margin-bottom: 18px; }
+    .role-badge     {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; margin-bottom: 16px;
+      background: rgba(47,111,115,.12); color: #2F6F73;
+      letter-spacing: .3px;
+    }
+    .form-group     { margin-bottom: 12px; }
+    .form-label     {
+      display: block; font-size: 11px; font-weight: 700;
+      color: #4a6f6b; text-transform: uppercase;
+      letter-spacing: .4px; margin-bottom: 5px;
+    }
+    .form-input {
+      width: 100%; padding: 10px 13px;
+      border: 1.5px solid #cfe2df; border-radius: 8px;
+      font-size: 13px; color: #1f3d3a; outline: none;
+      font-family: inherit; transition: .2s; background: #fff;
+    }
+    .form-input:focus { border-color: #2F6F73; box-shadow: 0 0 0 3px rgba(47,111,115,.1); }
+    .form-row       { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .submit-btn {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, #2f6f73, #4fa3a5);
+      color: #fff; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      font-family: inherit; margin-top: 4px; transition: .2s;
+    }
+    .submit-btn:hover { opacity: .9; transform: translateY(-1px); }
+    .switch-link    { font-size: 13px; color: #6b8f8b; margin-top: 14px; text-align: center; }
+    .switch-link a  { color: #2F6F73; font-weight: 700; text-decoration: none; }
+    .switch-link a:hover { text-decoration: underline; }
+    .err-msg {
+      font-size: 12px; color: #c0392b; background: #fdf0f0;
+      padding: 8px 12px; border-radius: 6px;
+      border: 1px solid #f5c6c6; margin-bottom: 12px; display: none;
+    }
+    .section-divider {
+      font-size: 10px; font-weight: 800; color: #6b8f8b;
+      letter-spacing: .8px; text-transform: uppercase;
+      border-bottom: 1px solid #e4efee;
+      padding-bottom: 6px; margin: 14px 0 10px;
+    }
+    .file-label {
+      display: block; font-size: 11px; font-weight: 700;
+      color: #4a6f6b; text-transform: uppercase;
+      letter-spacing: .4px; margin-bottom: 5px;
+    }
+    .file-input {
+      width: 100%; padding: 8px;
+      border: 1.5px dashed #cfe2df; border-radius: 8px;
+      font-size: 12px; color: #6b8f8b;
+      background: #f8fafa; cursor: pointer;
+    }
+    .pending-box    { display: none; text-align: center; padding: 20px 10px; }
+    .pending-icon   { font-size: 40px; margin-bottom: 10px; }
+    .pending-title  { font-size: 18px; font-weight: 800; color: #1F4E5A; margin-bottom: 8px; }
+    .pending-text   { font-size: 13px; color: #6b8f8b; line-height: 1.6; }
+    .back-link      {
+      display: inline-block; margin-top: 14px;
+      font-size: 13px; color: #2F6F73; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .back-to-index  {
+      display: block; text-align: center; margin-top: 16px;
+      font-size: 12px; color: #6b8f8b; text-decoration: none;
+    }
+    .back-to-index:hover { color: #2F6F73; }
+  </style>
+</head>
+<body>
+
+<div class="login-page">
+  <div class="login-box">
+
+    <div class="login-brand">EstateEase</div>
+    <div class="login-sub">Your trusted land &amp; property platform</div>
+
+    <!-- role badge — filled by JS -->
+    <div class="role-badge" id="role-badge"></div>
+
+    <div class="err-msg" id="err-msg"></div>
+
+    <!-- ===== LOGIN FORM ===== -->
+    <div id="loginForm">
+      <div class="login-title" id="loginTitle">Sign In</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="loginEmail"
+          placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="loginPassword"
+          placeholder="••••••••">
+      </div>
+
+      <button class="submit-btn" onclick="login()">Sign In</button>
+
+      <div class="switch-link">
+        No account? <a href="#" onclick="showSignup()">Sign Up</a>
+      </div>
+    </div>
+
+    <!-- ===== SIGNUP FORM ===== -->
+    <div id="signupForm" style="display:none">
+      <div class="login-title" id="signupTitle">Create Account</div>
+
+      <div class="section-divider">Basic Information</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" id="signupName"
+            placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" type="tel" id="signupPhone"
+            placeholder="+91 98765 43210">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="signupEmail"
+          placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="signupPassword"
+          placeholder="Min 6 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label">City / Address</label>
+        <input class="form-input" type="text" id="signupAddress"
+          placeholder="Your city">
+      </div>
+
+      <!-- ===== LANDLORD EXTRA FIELDS ===== -->
+      <div id="landlord-fields" style="display:none">
+
+        <div class="section-divider">Verification Details</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">RERA Number</label>
+            <input class="form-input" type="text" id="signupRera"
+              placeholder="e.g. A51800000001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">RERA State</label>
+            <select class="form-input" id="signupReraState">
+              <option value="">Select State</option>
+              <option value="MAHARASHTRA">Maharashtra</option>
+              <option value="GUJARAT">Gujarat</option>
+              <option value="KARNATAKA">Karnataka</option>
+              <option value="DELHI">Delhi</option>
+              <option value="TELANGANA">Telangana</option>
+              <option value="RAJASTHAN">Rajasthan</option>
+              <option value="PUNJAB">Punjab</option>
+              <option value="UP">Uttar Pradesh</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">PAN Number</label>
+            <input class="form-input" type="text" id="signupPan"
+              placeholder="ABCDE1234F" maxlength="10"
+              oninput="this.value=this.value.toUpperCase()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Aadhaar Number</label>
+            <input class="form-input" type="text" id="signupAadhaar"
+              placeholder="12-digit number" maxlength="12">
+          </div>
+        </div>
+
+        <div class="section-divider">Upload Documents</div>
+        <p style="font-size:12px;color:#6b8f8b;margin-bottom:10px">
+          Upload ID proof, address proof and RERA certificate
+          (PDF / JPG / PNG, max 5MB each)
+        </p>
+
+        <div class="form-group">
+          <label class="file-label">ID Proof (Aadhaar / Passport)</label>
+          <input class="file-input" type="file" id="docIdProof"
+            accept=".pdf,.jpg,.jpeg,.png">
+        </div>
+        <div class="form-group">
+          <label class="file-label">Address Proof</label>
+          <input class="file-input" type="file" id="docAddress"
+            accept=".pdf,.jpg,.jpeg,.png">
+        </div>
+        <div class="form-group">
+          <label class="file-label">RERA Certificate / License</label>
+          <input class="file-input" type="file" id="docRera"
+            accept=".pdf,.jpg,.jpeg,.png">
+        </div>
+
+      </div>
+      <!-- end landlord-fields -->
+
+      <button class="submit-btn" onclick="signup()">Create Account</button>
+
+      <div class="switch-link">
+        Already have an account?
+        <a href="#" onclick="showLogin()">Sign In</a>
+      </div>
+    </div>
+
+    <!-- ===== PENDING APPROVAL ===== -->
+    <div id="pendingBox" class="pending-box">
+      <div class="pending-icon">⏳</div>
+      <div class="pending-title">Account Under Review</div>
+      <div class="pending-text">
+        Your documents have been submitted successfully.<br>
+        Admin will verify your details shortly.<br><br>
+        You can log in once your account is approved.
+      </div>
+      <a class="back-link" onclick="showLogin()">← Back to Sign In</a>
+    </div>
+
+    <!-- back to role selection -->
+    <a class="back-to-index" href="index.html">← Change role</a>
+
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+
+ 
+<script>
+  
+
+  if (!role) {
+    window.location.href = "index.html";
+  }
+
+  const isLandlord = role === "landlord";
+
+  document.getElementById("role-badge").textContent =
+    isLandlord ? "🏠 Landlord Portal" : "🔍 Buyer Portal";
+
+  document.getElementById("loginTitle").textContent =
+    isLandlord ? "Landlord Sign In" : "Buyer Sign In";
+
+  document.getElementById("signupTitle").textContent =
+    isLandlord ? "Landlord Sign Up" : "Buyer Sign Up";
+
+  if (isLandlord) {
+    document.getElementById("landlord-fields").style.display = "block";
+  }
+
+  // enter key support
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const signupVisible =
+      document.getElementById("signupForm").style.display !== "none";
+    signupVisible ? signup() : login();
+  });
+</script>
+
+
+</body>
+</html>

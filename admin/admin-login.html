@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Admin Login</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <div class="login-page">
+    <div class="login-box">
+
+      <div class="login-logo">EstateEase</div>
+      <div class="login-tagline">Your trusted land &amp; property platform</div>
+      <div class="login-title">Admin Sign In</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="loginEmail"
+          placeholder="admin@estateease.com">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="loginPassword"
+          placeholder="••••••••">
+      </div>
+
+      <div class="login-err" id="login-err"></div>
+
+      <button class="login-btn" onclick="adminLogin()">Sign In</button>
+
+      <div class="login-hint">admin@estateease.com / admin123</div>
+
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="../js/admin-auth.js"></script>
+
+</body>
+</html>

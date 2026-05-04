@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Admin Users</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Admin</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" href="admin-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn" href="admin-landlords.html">Landlords</a></li>
+      <li><a class="nav-btn" href="admin-properties.html">Properties</a></li>
+      <li><a class="nav-btn active" href="admin-users.html">Users</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>User Management</h1>
+    <p>View and manage all registered buyers on the platform</p>
+  </div>
+
+  <div class="filters">
+    <input class="filter-input" type="text"
+      placeholder="Search by name or email…"
+      oninput="filterUsers(this.value)">
+  </div>
+
+  <div class="card-box" style="margin: 16px 30px 40px;">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="6">
+            <div class="empty-state">
+              <div class="es-icon">⏳</div>
+              <div class="es-text">Loading users...</div>
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/admin-users.js"></script>
+</body>
+</html>

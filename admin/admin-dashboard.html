@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Admin</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn active" href="admin-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn" href="admin-landlords.html">Landlords <span class="nav-dot" id="landlord-dot" style="display:none"></span></a></li>
+      <li><a class="nav-btn" href="admin-properties.html">Properties <span class="nav-dot" id="prop-dot" style="display:none"></span></a></li>
+      <li><a class="nav-btn" href="admin-users.html">Users</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome back, Admin. Here's today's platform overview.</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card teal">
+      <div class="stat-icon">🏠</div>
+      <div class="stat-val" id="stat-properties">—</div>
+      <div class="stat-label">Total Properties</div>
+      <div class="stat-sub">All listings</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon">👤</div>
+      <div class="stat-val" id="stat-landlords">—</div>
+      <div class="stat-label">Total Landlords</div>
+      <div class="stat-sub">Registered owners</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-icon">👥</div>
+      <div class="stat-val" id="stat-users">—</div>
+      <div class="stat-label">Total Buyers</div>
+      <div class="stat-sub">Registered users</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-val" id="stat-pending">—</div>
+      <div class="stat-label">Pending Reviews</div>
+      <div class="stat-sub" style="color:#e74c3c">Needs attention</div>
+    </div>
+  </div>
+
+  <div class="three-col">
+    <div class="stat-card blue">
+      <div class="stat-icon">🏠</div>
+      <div class="stat-val" id="stat-houses">—</div>
+      <div class="stat-label">Houses</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-icon">🌍</div>
+      <div class="stat-val" id="stat-plots">—</div>
+      <div class="stat-label">Plots</div>
+    </div>
+    <div class="stat-card teal">
+      <div class="stat-icon">🔑</div>
+      <div class="stat-val" id="stat-rentals">—</div>
+      <div class="stat-label">Rentals</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card-box">
+      <div class="card-hd">
+        <div>
+          <div class="card-hd-title">Recently Approved Properties</div>
+          <div class="card-sub">Last 5 approvals</div>
+        </div>
+        <a class="section-arrow" href="admin-properties.html">View All →</a>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Property</th><th>Type</th><th>Landlord</th><th>Date</th></tr></thead>
+          <tbody id="recent-props">
+            <tr><td colspan="4"><div class="empty-state"><div class="es-icon">⏳</div><div class="es-text">Loading...</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-hd">
+        <div>
+          <div class="card-hd-title">Recently Registered Landlords</div>
+          <div class="card-sub">Last 5 registrations</div>
+        </div>
+        <a class="section-arrow" href="admin-landlords.html">View All →</a>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Status</th><th>Joined</th></tr></thead>
+          <tbody id="recent-landlords">
+            <tr><td colspan="3"><div class="empty-state"><div class="es-icon">⏳</div><div class="es-text">Loading...</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

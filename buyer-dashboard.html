@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/buyer.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">EstateEase <span>Buyer</span></div>
+  <ul class="nav-links">
+    <li><a class="nav-btn active" href="buyer-dashboard.html">Dashboard</a></li>
+    <li><a class="nav-btn" href="listing.html">Listings</a></li>
+    <li><a class="nav-btn" href="wishlist.html">Wishlist</a></li>
+    <li>
+      <div class="filter-menu">
+        <span class="nav-btn" id="filterBtn">Filter ▾</span>
+        <div class="filter-dropdown" id="filterDropdown">
+          <a href="plots.html" class="filter-item">Plot</a>
+          <a href="houses.html" class="filter-item">House / Apartment</a>
+          <a href="rentals.html" class="filter-item">Rental</a>
+        </div>
+      </div>
+    </li>
+    <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+    <li onclick="location.href='profile.html'" style="cursor:pointer">
+      <img id="navAvatar" src="assets/avatars/a-1.png" class="nav-avatar">
+    </li>
+    <li><button class="nav-btn logout" onclick="buyerLogout()">Sign Out</button></li>
+  </ul>
+</nav>
+
+<section class="dashboard-hero">
+  <div class="hero-content">
+    <h1>Find the Right Property.</h1>
+    <p>Browse approved listings from verified landlords across India.</p>
+  </div>
+</section>
+
+<section class="property-section">
+  <div class="section-header">
+    <h2>Houses &amp; Apartments</h2>
+    <a href="houses.html" class="section-arrow">View All →</a>
+  </div>
+  <div class="property-grid" id="houseGrid"></div>
+</section>
+
+<section class="property-section">
+  <div class="section-header">
+    <h2>Available Plots</h2>
+    <a href="plots.html" class="section-arrow">View All →</a>
+  </div>
+  <div class="property-grid" id="plotGrid"></div>
+</section>
+
+<section class="property-section">
+  <div class="section-header">
+    <h2>Available for Rent</h2>
+    <a href="rentals.html" class="section-arrow">View All →</a>
+  </div>
+  <div class="property-grid" id="rentGrid"></div>
+</section>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+    <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+</footer>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="js/buyer-common.js"></script>
+<script src="js/script.js"></script>
+
+<!-- ONBOARDING MODAL -->
+<div class="onboarding-overlay" id="onboarding-overlay">
+  <div class="onboarding-box">
+    <div class="onboarding-title">Welcome to EstateEase! 👋</div>
+    <div class="onboarding-sub">Complete your profile to get started. Takes just a minute.</div>
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+    </div>
+
+    <div class="onboarding-step active" id="step-1">
+      <div class="form-group">
+        <label class="form-label">Aadhaar Number *</label>
+        <input class="form-input" type="text" id="ob-aadhaar" placeholder="12-digit Aadhaar number" maxlength="12">
+      </div>
+      <div class="form-group">
+        <label class="form-label">PAN Number *</label>
+        <input class="form-input" type="text" id="ob-pan" placeholder="ABCDE1234F" maxlength="10" oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="onboarding-nav">
+        <button onclick="skipOnboarding()" style="background:none;border:none;color:#6b8f8b;cursor:pointer;font-size:13px">Skip for now</button>
+        <button onclick="goStep2()" style="padding:9px 20px;background:#2F6F73;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px">Next →</button>
+      </div>
+    </div>
+
+    <div class="onboarding-step" id="step-2">
+      <div class="form-group">
+        <label class="form-label">Your City</label>
+        <input class="form-input" type="text" id="ob-city" placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preferred Property Type</label>
+        <select class="form-input" id="ob-type">
+          <option value="house">House / Apartment</option>
+          <option value="plot">Plot</option>
+          <option value="rental">Rental</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Budget Range (₹)</label>
+        <div style="display:flex;gap:10px">
+          <input class="form-input" type="number" id="ob-budget-min" placeholder="Min e.g. 4000000">
+          <input class="form-input" type="number" id="ob-budget-max" placeholder="Max e.g. 9000000">
+        </div>
+      </div>
+      <div class="onboarding-nav">
+        <button onclick="goStep1()" style="padding:9px 20px;background:#f4f6f8;color:#4a6f6b;border:1.5px solid #cfe2df;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px">← Back</button>
+        <button onclick="completeOnboarding()" style="padding:9px 20px;background:#2F6F73;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px">Complete Setup ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function goStep2(){
+  const a=document.getElementById("ob-aadhaar").value.trim();
+  const p=document.getElementById("ob-pan").value.trim();
+  if(!a||a.length!==12){showToast("Enter valid 12-digit Aadhaar","danger");return;}
+  if(!p||p.length!==10){showToast("Enter valid 10-char PAN","danger");return;}
+  document.getElementById("step-1").classList.remove("active");
+  document.getElementById("step-2").classList.add("active");
+  document.getElementById("dot-1").classList.remove("active");
+  document.getElementById("dot-2").classList.add("active");
+}
+function goStep1(){
+  document.getElementById("step-2").classList.remove("active");
+  document.getElementById("step-1").classList.add("active");
+  document.getElementById("dot-2").classList.remove("active");
+  document.getElementById("dot-1").classList.add("active");
+}
+</script>
+
+</body>
+</html>
+<!-- ONBOARDING MODAL — shown after first login -->

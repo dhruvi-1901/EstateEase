@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — My Properties</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/landlord.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Landlord</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" href="landlord-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn active" href="landlord-properties.html">My Properties</a></li>
+      <li><a class="nav-btn" href="landlord-add-property.html">+ Add Property</a></li>
+      <li><a class="nav-btn" href="landlord-requests.html">Requests</a></li>
+      <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+      <li><a class="nav-btn" href="landlord-profile.html">Profile</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>My Properties</h1>
+    <p>Manage all your property listings</p>
+  </div>
+
+  <div class="filters">
+    <select onchange="filterProps(this.value)">
+      <option value="all">All Status</option>
+      <option value="approved">Approved</option>
+      <option value="pending">Pending</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <select onchange="filterCategory(this.value)">
+      <option value="all">All Types</option>
+      <option value="house">House</option>
+      <option value="plot">Plot</option>
+      <option value="rental">Rental</option>
+    </select>
+    <input class="filter-input" type="text"
+      placeholder="Search by title or location…"
+      oninput="filterSearch(this.value)">
+    <a class="btn btn-primary" href="landlord-add-property.html">+ Add Property</a>
+  </div>
+
+  <div class="listing-container" id="properties-list">
+    <div class="empty-state">
+      <div class="es-icon">⏳</div>
+      <div class="es-text">Loading your properties...</div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <div class="modal-title" id="modal-title">Edit Property</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/landlord-properties.js"></script>
+</body>
+</html>

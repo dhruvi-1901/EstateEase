@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Details — EstateEase</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/buyer.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    :root {
+      --teal:    #2F6F73;
+      --teal-d:  #1F4E5A;
+      --teal-l:  #CFE7E5;
+      --teal-xl: #EEF7F7;
+      --accent:  #E8A838;
+      --bg:      #F4F7F7;
+      --white:   #ffffff;
+      --text:    #1a2e2b;
+      --muted:   #7a9a96;
+      --border:  #DDE9E8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); font-family: Arial, sans-serif; color: var(--text); }
+
+    /* NAVBAR */
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:12px 36px; background:var(--teal); color:white; }
+    .logo { font-family: Arial, sans-serif; font-size:20px; font-weight:bold; cursor:pointer; }
+    .nav-links { list-style:none; display:flex; align-items:center; gap:26px; font-size:14px; }
+    .nav-links li { cursor:pointer; }
+    .nav-links a { text-decoration:none; color:inherit; }
+    .nav-links a:hover { color:#d0f0ee; }
+    .nav-avatar { width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.4); cursor:pointer; }
+    .filter-menu { position:relative; }
+    .filter-dropdown { display:none; position:absolute; top:30px; right:0; background:white; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.14); min-width:180px; z-index:100; overflow:hidden; }
+    .filter-item { display:block; padding:11px 16px; text-decoration:none; color:#333; font-size:14px; }
+    .filter-item:hover { background:#f0f7f6; color:var(--teal); }
+
+    /* BREADCRUMB */
+    .breadcrumb { padding:14px 36px 0; font-size:12px; color:var(--muted); }
+    .breadcrumb a { color:var(--teal); text-decoration:none; }
+    .breadcrumb span { margin:0 5px; }
+
+    /* HERO GALLERY */
+    .hero-section {
+      margin:16px 36px 0;
+      display:grid;
+      grid-template-columns:1.6fr 1fr;
+      grid-template-rows:280px 160px;
+      gap:6px;
+      border-radius:20px;
+      overflow:hidden;
+    }
+    .hero-main { grid-row:1/3; position:relative; overflow:hidden; }
+    .hero-main img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+    .hero-main:hover img { transform:scale(1.03); }
+    .hero-thumb { position:relative; overflow:hidden; }
+    .hero-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+    .hero-thumb:hover img { transform:scale(1.05); }
+    .hero-badge {
+      position:absolute; top:14px; left:14px;
+      background:var(--teal); color:white;
+      font-size:11px; font-weight:600; letter-spacing:.8px; text-transform:uppercase;
+      padding:5px 12px; border-radius:20px;
+    }
+    .btn-360 {
+      position:absolute; bottom:12px; right:12px;
+      background:rgba(255,255,255,.18); color:white;
+      border:1.5px solid rgba(255,255,255,.5);
+      backdrop-filter:blur(8px); border-radius:20px;
+      padding:6px 14px; font-size:12px; font-weight:600;
+      cursor:pointer; transition:.2s;
+    }
+    .btn-360:hover { background:rgba(47,111,115,.8); border-color:transparent; }
+
+    /* TITLE STRIP */
+    .title-strip {
+      margin:0 36px;
+      background:white;
+      border-radius:0 0 20px 20px;
+      padding:22px 28px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      box-shadow:0 8px 24px rgba(0,0,0,.07);
+    }
+    .title-strip-left h1 {
+      font-family: Arial, sans-serif;
+      font-size:30px; font-weight:700; color:var(--text);
+      line-height:1.2; margin-bottom:6px;
+    }
+    .loc-line { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; }
+    .tag-pills { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .pill { font-size:11px; font-weight:600; padding:4px 12px; border-radius:20px; letter-spacing:.4px; }
+    .pill.house  { background:var(--teal-xl); color:var(--teal); }
+    .pill.rental { background:#FFF8E8; color:#9a6b00; }
+    .pill.plot   { background:#EDFAF0; color:#2e7d32; }
+    .pill.avail  { background:#E8F8F5; color:#0f7b60; }
+    .title-strip-right { text-align:right; flex-shrink:0; }
+    .price-label { font-size:12px; color:var(--muted); margin-bottom:2px; }
+    .price-big { font-family: Arial, sans-serif; font-size:28px; font-weight:800; color:var(--teal); line-height:1; }
+    .price-sub { font-size:12px; color:var(--muted); }
+    .wl-btn {
+      margin-top:10px; background:none; border:2px solid var(--border);
+      border-radius:50%; width:40px; height:40px; font-size:18px;
+      cursor:pointer; transition:.2s; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .wl-btn.active { border-color:#f1c40f; color:#f1c40f; }
+
+    /* STATS ROW */
+    .stats-row {
+      margin:16px 36px 0;
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:10px;
+    }
+    .stat-box {
+      background:white; border-radius:14px;
+      padding:16px 12px; text-align:center;
+      box-shadow:0 4px 16px rgba(0,0,0,.06);
+      transition:transform .2s;
+    }
+    .stat-box:hover { transform:translateY(-3px); }
+    .stat-icon { font-size:24px; margin-bottom:6px; }
+    .stat-val { font-size:15px; font-weight:700; color:var(--text); }
+    .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* MAIN LAYOUT */
+    .page-body {
+      margin:20px 36px 60px;
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:22px;
+      align-items:start;
+    }
+    .left-col { display:flex; flex-direction:column; gap:20px; }
+    .right-col { display:flex; flex-direction:column; gap:18px; position:sticky; top:16px; }
+
+    /* CARD */
+    .card { background:white; border-radius:18px; padding:26px 28px; box-shadow:0 4px 18px rgba(0,0,0,.07); }
+    .card-title {
+      font-family: Arial, sans-serif;
+      font-size:20px; font-weight:700; color:var(--text);
+      margin-bottom:16px; padding-bottom:12px;
+      border-bottom:2px solid var(--teal-xl);
+    }
+
+    /* DESCRIPTION */
+    .desc-text { font-size:14px; color:#4e6b68; line-height:1.85; }
+
+    /* SERVICES */
+    .services-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .service-item {
+      background:var(--teal-xl); border-radius:12px;
+      padding:16px 10px; text-align:center;
+      border:1px solid var(--teal-l);
+      transition:transform .2s;
+    }
+    .service-item:hover { transform:translateY(-2px); }
+    .service-item .svc-icon { font-size:22px; margin-bottom:6px; }
+    .service-item .svc-name { font-size:12px; font-weight:600; color:var(--teal-d); }
+
+    /* FLOOR PLAN */
+    .room-layout-wrap { display:flex; gap:20px; align-items:flex-start; }
+    .floor-plan-box {
+      flex:1.1; background:var(--bg); border-radius:14px;
+      overflow:hidden; border:1px solid var(--border);
+    }
+    #floorPlanCanvas { display:block; width:100%; }
+    .room-details { flex:1; display:flex; flex-direction:column; gap:8px; }
+    .room-row {
+      display:flex; justify-content:space-between; align-items:center;
+      background:var(--teal-xl); border-radius:10px; padding:11px 14px;
+    }
+    .rr-left { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; color:var(--text); }
+    .rr-icon { font-size:17px; }
+    .rr-area { font-size:13px; font-weight:700; color:var(--teal); white-space:nowrap; }
+    .total-area-bar {
+      background:linear-gradient(135deg,var(--teal),#4fa3a5); color:white;
+      border-radius:12px; padding:14px 18px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .ta-label { font-size:13px; opacity:.85; }
+    .ta-val { font-size:18px; font-weight:800; font-family: Arial, sans-serif; }
+
+    /* AMENITIES */
+    .amenity-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .amenity-chip {
+      background:var(--bg); border-radius:10px; padding:12px 10px;
+      text-align:center; font-size:12px; color:var(--text);
+      border:1px solid var(--border); transition:.2s;
+    }
+    .amenity-chip:hover { background:var(--teal-xl); border-color:var(--teal-l); }
+    .amenity-chip .ac-icon { font-size:20px; margin-bottom:5px; }
+
+    /* MAP */
+    #propertyMap { height:300px; border-radius:14px; overflow:hidden; border:1px solid var(--border); }
+    .nearby-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:16px; }
+    .nearby-item { display:flex; align-items:center; gap:12px; background:var(--bg); border-radius:10px; padding:12px 14px; }
+    .nb-icon { width:36px; height:36px; border-radius:9px; background:var(--teal-l); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+    .nb-lbl { font-size:11px; color:var(--muted); }
+    .nb-val { font-size:13px; font-weight:700; color:var(--text); }
+    .rating-row {
+      display:flex; align-items:center; gap:10px; margin-top:14px;
+      background:var(--teal-xl); border-radius:10px; padding:12px 16px;
+    }
+    .stars { color:#f1c40f; font-size:18px; }
+    .rating-num { font-size:16px; font-weight:700; color:var(--text); }
+    .rating-sub { font-size:12px; color:var(--muted); }
+    .landmarks-list { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+    .lm-row { display:flex; align-items:center; justify-content:space-between; background:var(--bg); border-radius:10px; padding:10px 14px; font-size:13px; }
+    .lm-left { display:flex; align-items:center; gap:8px; }
+    .lm-dist { color:var(--teal); font-weight:700; font-size:12px; background:var(--teal-xl); padding:3px 10px; border-radius:20px; }
+
+    /* 360 VIEWER */
+    .viewer-wrap { position:relative; height:240px; border-radius:14px; overflow:hidden; cursor:grab; background:#0d1e1c; user-select:none; }
+    .viewer-wrap:active { cursor:grabbing; }
+    .pano-strip { position:absolute; top:0; left:0; height:100%; width:400%; display:flex; }
+    .pano-strip img { width:25%; height:100%; object-fit:cover; flex-shrink:0; }
+    .viewer-hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.5); color:white; border-radius:20px; padding:5px 14px; font-size:11px; backdrop-filter:blur(6px); pointer-events:none; }
+
+    /* RIGHT SIDEBAR */
+    .contact-card .agent-row { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+    .agent-ava { width:50px; height:50px; border-radius:50%; background:var(--teal-l); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+    .agent-name { font-size:14px; font-weight:700; color:var(--text); }
+    .agent-role { font-size:11px; color:var(--muted); }
+    .cta-btn { width:100%; padding:12px; border:none; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; margin-bottom:8px; transition:.2s; }
+    .cta-primary { background:linear-gradient(135deg,var(--teal),#4fa3a5); color:white; }
+    .cta-primary:hover { opacity:.88; }
+    .cta-outline { background:white; color:var(--teal); border:1.5px solid var(--teal-l); }
+    .cta-outline:hover { background:var(--teal-xl); }
+
+    /* SCORE */
+    .score-row { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+    .sc-label { font-size:12px; color:var(--muted); flex:1.2; }
+    .sc-bar-wrap { flex:2; background:var(--bg); border-radius:20px; height:6px; overflow:hidden; }
+    .sc-bar { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--teal),#7ecaca); }
+    .sc-num { font-size:12px; font-weight:700; color:var(--text); width:24px; text-align:right; }
+
+    /* PRICE HISTORY */
+    .ph-item { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .ph-item:last-child { border-bottom:none; }
+    .ph-year { color:var(--muted); }
+    .ph-price { font-weight:700; color:var(--text); }
+    .ph-change { font-size:11px; padding:2px 8px; border-radius:10px; }
+    .ph-up { background:#e8f8f0; color:#1a7a4a; }
+
+    /* SIMILAR */
+    .sim-item { display:flex; gap:12px; margin-bottom:12px; cursor:pointer; padding:6px; border-radius:10px; transition:background .2s; }
+    .sim-item:hover { background:var(--bg); }
+    .sim-item img { width:68px; height:54px; object-fit:cover; border-radius:9px; flex-shrink:0; }
+    .sim-title { font-size:13px; font-weight:600; color:var(--text); }
+    .sim-price { font-size:12px; color:var(--teal); font-weight:700; margin-top:2px; }
+    .sim-loc   { font-size:11px; color:var(--muted); }
+
+    /* 360 MODAL */
+    .modal-ov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:9999; align-items:center; justify-content:center; }
+    .modal-ov.open { display:flex; }
+    .modal-box { background:#0d1e1c; border-radius:18px; width:92vw; max-width:900px; padding:22px; position:relative; }
+    .modal-close { position:absolute; top:14px; right:18px; background:none; border:none; color:white; font-size:26px; cursor:pointer; }
+    .modal-head { color:white; font-family: Arial, sans-serif; font-size:17px; font-weight:700; margin-bottom:14px; }
+    .modal-viewer { position:relative; height:460px; border-radius:14px; overflow:hidden; cursor:grab; user-select:none; }
+    .modal-viewer:active { cursor:grabbing; }
+    .modal-strip { position:absolute; top:0; left:0; height:100%; width:400%; display:flex; }
+    .modal-strip img { width:25%; height:100%; object-fit:cover; flex-shrink:0; }
+    .modal-hint { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.12); color:white; border-radius:20px; padding:5px 14px; font-size:12px; backdrop-filter:blur(6px); }
+
+    /* TOAST */
+    .toast { position:fixed; bottom:28px; right:28px; background:var(--teal); color:white; padding:12px 22px; border-radius:12px; font-size:14px; z-index:9999; opacity:0; transform:translateY(8px); transition:.3s; pointer-events:none; box-shadow:0 6px 20px rgba(47,111,115,.4); }
+    .toast.show { opacity:1; transform:translateY(0); }
+
+    @media(max-width:960px) {
+      .page-body { grid-template-columns:1fr; }
+      .stats-row { grid-template-columns:repeat(3,1fr); }
+      .services-grid { grid-template-columns:repeat(2,1fr); }
+      .amenity-grid { grid-template-columns:repeat(3,1fr); }
+      .room-layout-wrap { flex-direction:column; }
+      .hero-section { grid-template-columns:1fr; grid-template-rows:240px 140px 140px; }
+      .hero-main { grid-row:1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo" onclick="location.href='buyer-dashboard.html'">EstateEase <span>Buyer</span></div>
+  <ul class="nav-links">
+    <li><a class="nav-btn" href="buyer-dashboard.html">Dashboard</a></li>
+    <li><a class="nav-btn" href="listing.html">Listings</a></li>
+    <li><a class="nav-btn" href="wishlist.html">Wishlist</a></li>
+    <li>
+      <div class="filter-menu">
+        <span class="nav-btn" id="filterBtn">Filter ▾</span>
+        <div class="filter-dropdown" id="filterDropdown">
+          <a href="houses.html"  class="filter-item">🏠 House / Apartment</a>
+          <a href="plots.html"   class="filter-item">🌿 Plot</a>
+          <a href="rentals.html" class="filter-item">🔑 Rental</a>
+        </div>
+      </div>
+    </li>
+    <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+    <li onclick="location.href='profile.html'" style="cursor:pointer">
+      <img id="navAvatar" src="assets/avatars/a-1.png" class="nav-avatar">
+    </li>
+    <li><button class="nav-btn logout" onclick="buyerLogout()">Sign Out</button></li>
+  </ul>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="buyer-dashboard.html">Home</a><span>›</span>
+  <a href="listing.html">Listings</a><span>›</span>
+  <span id="bcTitle">Property Details</span>
+</div>
+
+<!-- HERO GALLERY -->
+<div class="hero-section">
+  <div class="hero-main">
+    <img id="heroImg" src="assets/images/property-1.jpg" alt="Main Property">
+    <div class="hero-badge" id="heroBadge">For Sale</div>
+  </div>
+  <div class="hero-thumb">
+    <img id="thumb1" src="assets/images/property-2.jpg" alt="">
+  </div>
+  <div class="hero-thumb">
+    <img id="thumb2" src="assets/images/apartment-4.jpeg" alt="">
+    <button class="btn-360" onclick="open360Modal()">🔄 360° View</button>
+  </div>
+</div>
+
+<!-- TITLE STRIP -->
+<div class="title-strip">
+  <div class="title-strip-left">
+    <h1 id="propTitle">Loading…</h1>
+    <div class="loc-line">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="propLocation">—</span>
+    </div>
+    <div class="tag-pills">
+      <span class="pill house" id="catPill">House</span>
+      <span class="pill avail">✔ Available</span>
+    </div>
+  </div>
+  <div class="title-strip-right">
+    <div class="price-label" id="priceLabel">Selling Price</div>
+    <div class="price-big" id="propPrice">₹ —</div>
+    <div class="price-sub" id="priceSub">All inclusive</div>
+    <br>
+    <button class="wl-btn" id="wlBtn" onclick="toggleWL()">☆</button>
+  </div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-row" id="statsRow"></div>
+
+<!-- PAGE BODY -->
+<div class="page-body">
+  <div class="left-col">
+
+    <!-- ABOUT -->
+    <div class="card">
+      <div class="card-title">📋 About This Property</div>
+      <p class="desc-text" id="propDesc">Loading description…</p>
+    </div>
+
+    <!-- SERVICES PROVIDED -->
+    <div class="card">
+      <div class="card-title">🛎 Services Provided</div>
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+
+    <!-- FLOOR PLAN & AREA -->
+    <div class="card">
+      <div class="card-title">🏗 Floor Plan & Area Details</div>
+      <div class="room-layout-wrap">
+        <div class="floor-plan-box">
+          <canvas id="floorPlanCanvas" width="320" height="260"></canvas>
+        </div>
+        <div class="room-details" id="roomDetails"></div>
+      </div>
+    </div>
+
+    <!-- AMENITIES -->
+    <div class="card">
+      <div class="card-title">✨ Amenities</div>
+      <div class="amenity-grid" id="amenityGrid"></div>
+    </div>
+
+    <!-- MAP -->
+    <div class="card">
+      <div class="card-title">📍 Location & Connectivity</div>
+      <div id="propertyMap"></div>
+      <div class="rating-row">
+        <span class="stars" id="areaStars">★★★★☆</span>
+        <span class="rating-num" id="areaRating">4.0</span>
+        <span class="rating-sub">/ 5.0 &nbsp;Area Rating</span>
+      </div>
+      <div class="nearby-grid" id="nearbyGrid"></div>
+      <div style="margin-top:20px">
+        <div class="card-title" style="border-bottom:none;margin-bottom:10px;font-size:17px">🏛 Famous Landmarks Nearby</div>
+        <div class="landmarks-list" id="landmarksList"></div>
+      </div>
+    </div>
+
+    <!-- 360° VIEW -->
+    <div class="card">
+      <div class="card-title">🔄 360° Neighbourhood View</div>
+      <div class="viewer-wrap" id="miniViewer">
+        <div class="pano-strip" id="miniStrip">
+          <img id="p1" src="assets/images/property-1.jpg" alt="">
+          <img id="p2" src="assets/images/property-2.jpg" alt="">
+          <img id="p3" src="assets/images/apartment-4.jpeg" alt="">
+          <img id="p4" src="assets/images/house-1.jpg" alt="">
+        </div>
+        <div class="viewer-hint">← Drag to explore neighbourhood →</div>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--muted)">
+        Drag left or right to get a feel of the surrounding area. &nbsp;
+        <button onclick="open360Modal()" style="background:none;border:none;color:var(--teal);cursor:pointer;font-size:12px;font-weight:600;text-decoration:underline;">Open fullscreen ↗</button>
+      </p>
+    </div>
+
+  </div><!-- /left-col -->
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="right-col">
+
+    <!-- CONTACT -->
+    <div class="card contact-card">
+      <div class="card-title" style="font-size:17px">Contact Owner</div>
+      <div class="agent-row">
+        <div class="agent-ava">👤</div>
+        <div>
+          <div class="agent-name" id="agentName">Owner</div>
+          <div class="agent-role">Verified Property Owner</div>
+        </div>
+      </div>
+      <button class="cta-btn cta-primary" onclick="openContactModal()">📞 Contact Owner</button>
+      <button class="cta-btn cta-outline" onclick="openVisitModal()">🗓 Book a Visit</button>
+    </div>
+
+    <!-- AREA SCORE -->
+    <div class="card">
+      <div class="card-title" style="font-size:17px">📊 Area Score</div>
+      <div id="scoreGrid"></div>
+    </div>
+
+    <!-- PRICE HISTORY -->
+    <div class="card">
+      <div class="card-title" style="font-size:17px">📈 Price History</div>
+      <div id="priceHistory"></div>
+    </div>
+
+    <!-- SIMILAR -->
+    <div class="card">
+      <div class="card-title" style="font-size:17px;font-family:Arial,sans-serif">Similar Properties</div>
+      <div id="similarList"></div>
+    </div>
+
+  </div>
+</div><!-- /page-body -->
+
+<!-- 360 MODAL -->
+<div class="modal-ov" id="modal360">
+  <div class="modal-box">
+    <button class="modal-close" onclick="close360Modal()">✕</button>
+    <div class="modal-head">🔄 360° Neighbourhood View</div>
+    <div class="modal-viewer" id="modalViewer">
+      <div class="modal-strip" id="modalStrip">
+        <img id="mp1" src="assets/images/property-1.jpg" alt="">
+        <img id="mp2" src="assets/images/property-2.jpg" alt="">
+        <img id="mp3" src="assets/images/apartment-4.jpeg" alt="">
+        <img id="mp4" src="assets/images/house-1.jpg" alt="">
+      </div>
+      <div class="modal-hint">← Drag left / right to explore →</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/property-data.js"></script>
+<script>
+/* ══ DATA ══ */
+const cityCoords = {
+  // Major metros
+  Mumbai:        [19.076, 72.877],
+  Delhi:         [28.613, 77.209],
+  Bangalore:     [12.971, 77.594],
+  Bengaluru:     [12.971, 77.594],
+  Chennai:       [13.082, 80.270],
+  Kolkata:       [22.572, 88.363],
+  Hyderabad:     [17.385, 78.486],
+  Pune:          [18.520, 73.856],
+  Ahmedabad:     [23.022, 72.571],
+  // Gujarat
+  Surat:         [21.170, 72.831],
+  Vadodara:      [22.307, 73.181],
+  Rajkot:        [22.303, 70.802],
+  // Rajasthan
+  Jaipur:        [26.912, 75.787],
+  Udaipur:       [24.571, 73.691],
+  Jodhpur:       [26.292, 73.017],
+  // Maharashtra
+  Nashik:        [19.998, 73.789],
+  Nagpur:        [21.145, 79.088],
+  Aurangabad:    [19.877, 75.340],
+  // NCR
+  Noida:         [28.535, 77.391],
+  Gurugram:      [28.459, 77.026],
+  Gurgaon:       [28.459, 77.026],
+  Faridabad:     [28.408, 77.317],
+  // South India
+  Kochi:         [9.931,  76.267],
+  Cochin:        [9.931,  76.267],
+  Coimbatore:    [11.017, 76.955],
+  Visakhapatnam: [17.686, 83.218],
+  Vizag:         [17.686, 83.218],
+  Mangalore:     [12.914, 74.856],
+  Mysore:        [12.295, 76.640],
+  Thiruvananthapuram:[8.524, 76.936],
+  // Central India
+  Indore:        [22.719, 75.857],
+  Bhopal:        [23.259, 77.412],
+  // North India
+  Lucknow:       [26.846, 80.946],
+  Kanpur:        [26.449, 80.331],
+  Varanasi:      [25.317, 83.005],
+  Agra:          [27.176, 78.008],
+  Chandigarh:    [30.733, 76.779],
+  Amritsar:      [31.634, 74.872],
+  Ludhiana:      [30.900, 75.857],
+  // East India
+  Patna:         [25.594, 85.137],
+  Bhubaneswar:   [20.296, 85.824],
+  Guwahati:      [26.144, 91.736],
+  // Tourism / Other
+  Goa:           [15.299, 74.124],
+  Shimla:        [31.104, 77.167],
+  Dehradun:      [30.316, 78.032],
+  Srinagar:      [34.084, 74.797],
+};
+const cityNearby = {
+  Mumbai:    {airport:"12 km",railway:"2.1 km",hospital:"1.4 km",school:"0.8 km",rating:4.3,landmarks:[["Gateway of India","2.5 km","🏛"],["Marine Drive","1.8 km","🌊"],["Colaba Market","1.2 km","🛍"],["Bandra Sea Link","6 km","🌉"]]},
+  Ahmedabad: {airport:"10 km",railway:"3.5 km",hospital:"2 km",  school:"1.1 km",rating:4.0,landmarks:[["Sabarmati Ashram","4 km","🕊"],["Kankaria Lake","5 km","💧"],["Law Garden","2.8 km","🌿"],["Science City","8 km","🔭"]]},
+  Bangalore: {airport:"34 km",railway:"4 km",  hospital:"1.8 km",school:"0.9 km",rating:4.2,landmarks:[["Cubbon Park","3.2 km","🌳"],["UB City Mall","2.5 km","🛍"],["Bangalore Palace","4 km","🏰"],["Lalbagh Garden","5 km","🌸"]]},
+  Delhi:     {airport:"18 km",railway:"1.5 km",hospital:"2.2 km",school:"0.7 km",rating:3.9,landmarks:[["India Gate","5 km","🏛"],["Qutub Minar","12 km","🗼"],["Connaught Place","4 km","🏙"],["Red Fort","7 km","🔴"]]},
+  Pune:      {airport:"8 km", railway:"2.5 km",hospital:"1.6 km",school:"1 km",  rating:4.1,landmarks:[["Shaniwar Wada","3.5 km","🏯"],["Aga Khan Palace","5 km","🕌"],["Koregaon Park","2 km","🌴"],["Osho Ashram","2.2 km","🧘"]]},
+  Surat:     {airport:"9 km", railway:"3 km",  hospital:"2 km",  school:"1.3 km",rating:3.8,landmarks:[["Dumas Beach","12 km","🏖"],["Surat Castle","4 km","🏰"],["Dutch Garden","2 km","🌻"],["Gopi Talav","3 km","💧"]]},
+  Vadodara:  {airport:"6 km", railway:"2 km",  hospital:"1.5 km",school:"0.9 km",rating:4.0,landmarks:[["Laxmi Vilas Palace","3 km","🏰"],["Sayaji Baug","2 km","🌿"],["EME Temple","5 km","⛩"],["MS University","2.5 km","🎓"]]},
+  Rajkot:    {airport:"4 km", railway:"2.5 km",hospital:"1.8 km",school:"1 km",  rating:3.7,landmarks:[["Watson Museum","3 km","🏛"],["Doll Museum","4 km","🪆"],["Aji Dam","8 km","💧"],["Race Course","2 km","🏇"]]},
+  Hyderabad: {airport:"22 km",railway:"3 km",  hospital:"2 km",  school:"1.1 km",rating:4.2,landmarks:[["Charminar","6 km","🕌"],["Golconda Fort","11 km","🏰"],["Hussain Sagar","4 km","🌊"],["Ramoji Film City","25 km","🎬"]]},
+  Goa:       {airport:"30 km",railway:"15 km", hospital:"5 km",  school:"3 km",  rating:4.5,landmarks:[["Baga Beach","8 km","🏖"],["Fort Aguada","10 km","🏰"],["Old Goa Church","15 km","⛪"],["Dudhsagar Falls","60 km","💦"]]},
+  Jaipur:    {airport:"13 km",railway:"4 km",  hospital:"2.5 km",school:"1.2 km",rating:4.1,landmarks:[["Amber Fort","12 km","🏰"],["Hawa Mahal","3 km","🏛"],["City Palace","4 km","👑"],["Jal Mahal","6 km","🌊"]]},
+  Udaipur:   {airport:"24 km",railway:"3.5 km",hospital:"2 km",  school:"1.5 km",rating:4.4,landmarks:[["City Palace","2 km","🏰"],["Lake Pichola","1.5 km","🌊"],["Sajjangarh Fort","5 km","🏯"],["Jagdish Temple","2 km","⛩"]]},
+  Nashik:    {airport:"17 km",railway:"3 km",  hospital:"2 km",  school:"1 km",  rating:3.9,landmarks:[["Sula Vineyards","14 km","🍷"],["Trimbakeshwar","28 km","⛩"],["Panchavati","3 km","🌿"],["Coin Museum","5 km","🪙"]]},
+  Indore:    {airport:"9 km", railway:"2 km",  hospital:"1.5 km",school:"0.8 km",rating:4.0,landmarks:[["Rajwada Palace","3 km","🏰"],["Lal Bagh Palace","4 km","🌹"],["Sarafa Bazaar","3 km","🍽"],["Patalpani Waterfall","35 km","💦"]]}
+};
+const defNearby = {airport:"15 km",railway:"3 km",hospital:"2 km",school:"1 km",rating:3.8,landmarks:[["City Centre","3 km","🏙"],["Public Park","1.5 km","🌳"]]};
+
+// extend cityNearby with missing cities
+Object.assign(cityNearby, {
+  Chennai:    {airport:"16 km",railway:"2 km",hospital:"1.8 km",school:"1 km",rating:4.1,landmarks:[["Marina Beach","4 km","🏖"],["Kapaleeshwarar Temple","3 km","⛩"],["T. Nagar Shopping","3.5 km","🛍"],["Fort St. George","5 km","🏰"]]},
+  Bengaluru:  {airport:"34 km",railway:"4 km",hospital:"1.8 km",school:"0.9 km",rating:4.2,landmarks:[["Cubbon Park","3.2 km","🌳"],["UB City Mall","2.5 km","🛍"],["Bangalore Palace","4 km","🏰"],["Lalbagh Garden","5 km","🌸"]]},
+  Kolkata:    {airport:"17 km",railway:"1.5 km",hospital:"2 km",school:"1 km",rating:3.9,landmarks:[["Victoria Memorial","4 km","🏛"],["Howrah Bridge","5 km","🌉"],["Park Street","3 km","🛍"],["Eden Gardens","6 km","🏟"]]},
+  Kochi:      {airport:"28 km",railway:"3 km",hospital:"2 km",school:"1.2 km",rating:4.3,landmarks:[["Fort Kochi","5 km","🏰"],["Marine Drive","2 km","🌊"],["Mattancherry","6 km","🕌"],["Cherai Beach","25 km","🏖"]]},
+  Coimbatore: {airport:"12 km",railway:"3 km",hospital:"2 km",school:"1 km",rating:3.9,landmarks:[["Marudhamalai Temple","8 km","⛩"],["Brookefields Mall","4 km","🛍"],["VOC Park","2 km","🌳"],["Dhyanalinga","15 km","🧘"]]},
+  Noida:      {airport:"50 km",railway:"10 km",hospital:"3 km",school:"1 km",rating:4.0,landmarks:[["Worlds of Wonder","5 km","🎡"],["Botanical Garden","3 km","🌿"],["DLF Mall","4 km","🛍"],["Okhla Bird Sanctuary","8 km","🦅"]]},
+  Gurugram:   {airport:"15 km",railway:"8 km",hospital:"3 km",school:"1 km",rating:3.9,landmarks:[["Ambience Mall","5 km","🛍"],["Kingdom of Dreams","8 km","🎭"],["Sultanpur Bird Sanctuary","15 km","🦅"],["Leisure Valley","3 km","🌳"]]},
+  Lucknow:    {airport:"15 km",railway:"3 km",hospital:"2 km",school:"1 km",rating:3.8,landmarks:[["Bara Imambara","3 km","🕌"],["Hazratganj","2 km","🛍"],["Residency","4 km","🏛"],["Janeshwar Mishra Park","5 km","🌳"]]},
+  Nagpur:     {airport:"8 km",railway:"3 km",hospital:"2 km",school:"1 km",rating:3.7,landmarks:[["Deekshabhoomi","4 km","⛩"],["Raman Science Centre","3 km","🔭"],["Zero Mile Stone","2 km","📍"],["Futala Lake","6 km","💧"]]},
+  Chandigarh: {airport:"12 km",railway:"8 km",hospital:"3 km",school:"1 km",rating:4.2,landmarks:[["Rock Garden","4 km","🪨"],["Sukhna Lake","5 km","💧"],["Rose Garden","3 km","🌹"],["Sector 17 Plaza","2 km","🛍"]]},
+});
+
+const descMap = {
+  house:"This beautifully designed residence offers spacious interiors, premium finishes and excellent cross ventilation. Located in a sought-after neighbourhood with seamless connectivity to business hubs and essential services. Features a modular kitchen, premium vitrified flooring and 24×7 gated security. Society amenities include a landscaped garden, a fully equipped gym and a rooftop lounge — everything for a modern lifestyle.",
+  plot:"A prime RERA-approved plot in a rapidly developing locality with clear title deeds and all four boundary walls in place. NA-approved land with full civic infrastructure — water, electricity and drainage — available at the plot boundary. Ideal for constructing your dream home or a high-return commercial project. The locality has seen consistent appreciation of 10-15% annually.",
+  rental:"A fully furnished, move-in-ready home fitted with modern appliances and tasteful décor throughout. Excellent natural light in all rooms, ample covered parking and a cooperative society. Walking distance to IT parks, metro stations and premium dining. Maintenance charges, high-speed fibre WiFi and 24-hour water supply are all included in the quoted rent."
+};
+
+const servicesMap = {
+  house: [["🔒","24×7 Security"],["💧","Water Supply"],["⚡","Power Backup"],["🚗","Parking"],["🛗","Elevator"],["🌐","Fibre Internet"],["🧹","Housekeeping"],["🛠","Maintenance"]],
+  plot:  [["📐","Survey Done"],["📄","Clear Title"],["💧","Water Line"],["⚡","Electricity"],["🚧","Boundary Wall"],["🛣","Road Access"],["🌱","Vastu Compliant"],["🏗","Build Ready"]],
+  rental:[["📶","WiFi Included"],["🧺","Washing Machine"],["❄️","AC Rooms"],["🚗","Parking"],["🔒","Security"],["🛠","Maintenance"],["🧹","Housekeeping"],["🔥","Gas Pipeline"]]
+};
+
+const amenityMap = {
+  house: [["🏊","Pool"],["🏋️","Gym"],["🌳","Garden"],["🏸","Sports"],["🛗","Elevator"],["⚡","Power Backup"],["📹","CCTV"],["🚗","Parking"]],
+  plot:  [["📐","RERA Apvd"],["🌱","Vastu"],["🛣","Road Front"],["💧","Water"],["⚡","Electricity"],["🚧","Compound"],["📄","Title"],["🏗","Build Ready"]],
+  rental:[["🛋","Furnished"],["📶","WiFi"],["❄️","AC"],["🚗","Parking"],["🏊","Pool"],["🔒","Security"],["🧺","Washer"],["🍳","Kitchen"]]
+};
+
+const roomsMap = {
+  house: [{icon:"🛏",name:"Master Bedroom",area:"180 sq ft"},{icon:"🛏",name:"Bedroom 2",area:"150 sq ft"},{icon:"🛋",name:"Living Room",area:"280 sq ft"},{icon:"🍳",name:"Kitchen",area:"120 sq ft"},{icon:"🛁",name:"Bathrooms (2)",area:"80 sq ft each"},{icon:"🪟",name:"Balcony",area:"60 sq ft"}],
+  plot:  [{icon:"📐",name:"Total Plot Area",area:"2400 sq ft"},{icon:"🛣",name:"Road Facing Width",area:"30 ft"},{icon:"↔️",name:"Plot Depth",area:"80 ft"},{icon:"🏗",name:"Permissible FSI",area:"1.5"},{icon:"🌿",name:"Green Buffer",area:"200 sq ft"}],
+  rental:[{icon:"🛏",name:"Bedroom",area:"160 sq ft"},{icon:"🛋",name:"Living Room",area:"240 sq ft"},{icon:"🍳",name:"Kitchen",area:"100 sq ft"},{icon:"🛁",name:"Bathroom",area:"65 sq ft"},{icon:"🪟",name:"Balcony",area:"50 sq ft"}]
+};
+const totalAreaMap = {house:"1200 sq ft",plot:"2400 sq ft",rental:"800 sq ft"};
+
+const scoreItems = [{label:"Connectivity",val:82},{label:"Safety & Security",val:76},{label:"Schools Nearby",val:88},{label:"Green Spaces",val:65},{label:"Healthcare",val:79},{label:"Shopping",val:71}];
+
+/* ══ DRAW FLOOR PLAN ══ */
+function drawFloorPlan(cat, canvas) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#EEF7F7"; ctx.fillRect(0,0,W,H);
+
+  const plans = {
+    house:[
+      {x:10,y:10,w:155,h:115,label:"Living Room",color:"#CFE7E5"},
+      {x:175,y:10,w:135,h:65,label:"Master Bedroom",color:"#D4EAF7"},
+      {x:175,y:85,w:135,h:40,label:"Bedroom 2",color:"#DAF0E3"},
+      {x:10,y:135,w:100,h:115,label:"Kitchen",color:"#FFF3DC"},
+      {x:120,y:135,w:80,h:55,label:"Bath",color:"#F5E6FF"},
+      {x:210,y:135,w:100,h:115,label:"Balcony",color:"#E8F5E9"},
+      {x:120,y:200,w:80,h:50,label:"Store",color:"#FDE8E8"}
+    ],
+    plot:[
+      {x:10,y:10,w:300,h:240,label:"Open Plot Area",color:"#DAF0E3"},
+      {x:20,y:20,w:80,h:45,label:"Garden Zone",color:"#C8F0D0"},
+      {x:235,y:20,w:65,h:45,label:"Parking",color:"#FFF3DC"}
+    ],
+    rental:[
+      {x:10,y:10,w:145,h:105,label:"Living Room",color:"#CFE7E5"},
+      {x:165,y:10,w:145,h:80,label:"Bedroom",color:"#D4EAF7"},
+      {x:10,y:125,w:100,h:125,label:"Kitchen",color:"#FFF3DC"},
+      {x:120,y:125,w:90,h:70,label:"Bathroom",color:"#F5E6FF"},
+      {x:220,y:100,w:90,h:80,label:"Balcony",color:"#E8F5E9"}
+    ]
+  };
+
+  (plans[cat]||plans.house).forEach(r => {
+    ctx.fillStyle = r.color;
+    if(ctx.roundRect) { ctx.beginPath(); ctx.roundRect(r.x,r.y,r.w,r.h,5); ctx.fill(); }
+    else { ctx.fillRect(r.x,r.y,r.w,r.h); }
+    ctx.strokeStyle = "#2F6F73"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(r.x,r.y,r.w,r.h);
+    ctx.fillStyle = "#1F4E5A";
+    ctx.font = "bold 9px DM Sans, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(r.label, r.x+r.w/2, r.y+r.h/2+4);
+  });
+
+  // North indicator
+  ctx.font = "13px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("🧭 N", W-38, 18);
+
+  // Scale bar
+  ctx.fillStyle = "#2F6F73"; ctx.fillRect(12, H-20, 60, 4);
+  ctx.fillStyle = "#555"; ctx.font = "9px sans-serif";
+  ctx.fillText("10 ft", 76, H-16);
+}
+
+/* ══ MAIN LOAD ══ */
+let currentId = null, mapInst = null;
+
+async function loadPage() {
+  let prop = null;
+
+  // 1. Try API first using MongoDB _id
+  const mongoId = localStorage.getItem("selectedPropertyId");
+  if (mongoId) {
+    try {
+      const res = await fetch("http://localhost:5500/properties/" + mongoId);
+      if (res.ok) {
+        prop = await res.json();
+        prop.id       = prop._id;
+        prop.landlord = prop.landlordName || "Owner";
+        if (prop.image && !prop.image.startsWith("http") && !prop.image.startsWith("assets")) {
+          prop.image = "http://localhost:5500" + prop.image;
+        }
+        if (!prop.image) prop.image = "assets/images/property-1.jpg";
+      }
+    } catch(e) { console.log("API fetch failed, using local data"); }
+  }
+
+  // 2. Fallback — local hardcoded allProperties array
+  if (!prop) {
+    const raw = localStorage.getItem("selectedProperty");
+    const lid = parseInt(raw);
+    if (!isNaN(lid)) prop = allProperties.find(p => p.id === lid);
+  }
+
+  // 3. Nothing found
+  if (!prop) {
+    document.body.innerHTML = "<div style='padding:80px;text-align:center;font-family:Arial'><h2 style='color:#1F4E5A'>Property not found</h2><p style='margin-top:10px;color:#888'>It may have been removed or is no longer available.</p><br><a href='listing.html' style='color:#2F6F73;font-weight:700;font-size:14px'>← Back to Listings</a></div>";
+    return;
+  }
+
+  const id  = prop._id || prop.id;
+  currentId = id;
+
+  document.title = prop.title + " — EstateEase";
+  document.getElementById("bcTitle").textContent  = prop.title;
+  document.getElementById("propTitle").textContent = prop.title;
+  document.getElementById("propLocation").textContent = prop.location + ", India";
+  document.getElementById("agentName").textContent = prop.landlord;
+
+  // Hero badge + images
+  document.getElementById("heroBadge").textContent = prop.category==="rental" ? "For Rent" : prop.category==="plot" ? "Plot" : "For Sale";
+  ["heroImg","thumb1","thumb2","p1","p2","p3","p4","mp1","mp2","mp3","mp4"].forEach(eid => {
+    const el = document.getElementById(eid);
+    if(el) el.src = prop.image;
+  });
+
+  // Price
+  const price = prop.category==="rental" ? prop.displayRent : prop.displayPrice;
+  document.getElementById("propPrice").textContent = price;
+  document.getElementById("priceLabel").textContent = prop.category==="rental" ? "Monthly Rent" : "Selling Price";
+  document.getElementById("priceSub").textContent   = prop.category==="rental" ? "Per month • Negotiable" : "All inclusive";
+
+  // Category pill
+  const pill = document.getElementById("catPill");
+  pill.textContent = prop.category==="house" ? "🏠 House / Apartment" : prop.category==="plot" ? "🌿 Plot / Land" : "🔑 Rental";
+  pill.className = "pill " + prop.category;
+
+  // Stats
+  const statsData = prop.category==="house"
+    ? [{icon:"🛏",val:prop.bhk+" BHK",lbl:"Bedrooms"},{icon:"📐",val:"1200",lbl:"Sq Ft"},{icon:"🏢",val:"4th",lbl:"Floor"},{icon:"📅",val:"2022",lbl:"Year Built"},{icon:"👤",val:prop.landlord.split(" ")[0],lbl:"Owner"}]
+    : prop.category==="plot"
+    ? [{icon:"📐",val:"2400",lbl:"Sq Ft"},{icon:"↔️",val:"30 ft",lbl:"Width"},{icon:"↕️",val:"80 ft",lbl:"Depth"},{icon:"📄",val:"RERA",lbl:"Approved"},{icon:"👤",val:prop.landlord.split(" ")[0],lbl:"Owner"}]
+    : [{icon:"🛏",val:"1 BHK",lbl:"Size"},{icon:"📐",val:"800",lbl:"Sq Ft"},{icon:"🪑",val:"Fully",lbl:"Furnished"},{icon:"📅",val:"Immediate",lbl:"Possession"},{icon:"👤",val:prop.landlord.split(" ")[0],lbl:"Owner"}];
+  document.getElementById("statsRow").innerHTML = statsData.map(s=>`<div class="stat-box"><div class="stat-icon">${s.icon}</div><div class="stat-val">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join("");
+
+  // Text sections
+  document.getElementById("propDesc").textContent = descMap[prop.category];
+  document.getElementById("servicesGrid").innerHTML = servicesMap[prop.category].map(([i,n])=>`<div class="service-item"><div class="svc-icon">${i}</div><div class="svc-name">${n}</div></div>`).join("");
+
+  // Floor plan
+  drawFloorPlan(prop.category, document.getElementById("floorPlanCanvas"));
+
+  // Rooms
+  document.getElementById("roomDetails").innerHTML =
+    roomsMap[prop.category].map(r=>`<div class="room-row"><div class="rr-left"><span class="rr-icon">${r.icon}</span>${r.name}</div><span class="rr-area">${r.area}</span></div>`).join("") +
+    `<div class="total-area-bar"><span class="ta-label">Total Built-up Area</span><span class="ta-val">${totalAreaMap[prop.category]}</span></div>`;
+
+  // Amenities
+  document.getElementById("amenityGrid").innerHTML = amenityMap[prop.category].map(([i,n])=>`<div class="amenity-chip"><div class="ac-icon">${i}</div>${n}</div>`).join("");
+
+  // Wishlist — per user key
+  const wlUser = JSON.parse(localStorage.getItem("user"));
+  const wlKey  = "wishlist_" + (wlUser ? wlUser._id : "guest");
+  const wl     = JSON.parse(localStorage.getItem(wlKey)) || [];
+  const btn    = document.getElementById("wlBtn");
+  if (wl.includes(id)) { btn.textContent = "★"; btn.classList.add("active"); }
+
+  // Map — geocodes the actual address via Nominatim
+  await initMap(prop.location, prop.address || prop.location);
+
+  // Scores
+  document.getElementById("scoreGrid").innerHTML = scoreItems.map(s=>`<div class="score-row"><span class="sc-label">${s.label}</span><div class="sc-bar-wrap"><div class="sc-bar" style="width:${s.val}%"></div></div><span class="sc-num">${s.val}</span></div>`).join("");
+
+  // Price history
+  const base = parseInt((prop.price||"5000000").replace(/[^\d]/g,""))||5000000;
+  const hist = [{y:"2022",p:fmt(base*.78),ch:"+5.2%"},{y:"2023",p:fmt(base*.88),ch:"+12.8%"},{y:"2024",p:fmt(base*.93),ch:"+5.7%"},{y:"2025 (Now)",p:fmt(base),ch:"Current"}];
+  document.getElementById("priceHistory").innerHTML = hist.map(h=>`<div class="ph-item"><span class="ph-year">${h.y}</span><span class="ph-price">${h.p}</span><span class="ph-change ph-up">${h.ch}</span></div>`).join("");
+
+  // Similar
+  const sim = allProperties.filter(p=>p.id!==id&&p.category===prop.category).slice(0,3);
+  document.getElementById("similarList").innerHTML = sim.map(p=>`<div class="sim-item" onclick="goto(${p.id})"><img src="${p.image}" alt="${p.title}"><div><div class="sim-title">${p.title}</div><div class="sim-price">${p.category==="rental"?p.displayRent:p.price}</div><div class="sim-loc">📍 ${p.location}</div></div></div>`).join("");
+}
+
+function fmt(n){ if(n>=10000000)return"₹"+(n/10000000).toFixed(1)+"Cr"; if(n>=100000)return"₹"+(n/100000).toFixed(0)+"L"; return"₹"+Math.round(n).toLocaleString(); }
+
+async function initMap(city, address) {
+  const nb           = cityNearby[city] || defNearby;
+  const fallbackCoords = cityCoords[city] || [20.5, 78.9];
+
+  // build icon
+  const icon = L.divIcon({
+    html: `<div style="background:#2F6F73;color:white;border-radius:50% 50% 50% 0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px;transform:rotate(-45deg);box-shadow:0 4px 14px rgba(0,0,0,.35)"><span style="transform:rotate(45deg)">🏠</span></div>`,
+    iconSize:[34,34], iconAnchor:[17,34], className:""
+  });
+
+  // init map with fallback coords first so it renders immediately
+  if (mapInst) { mapInst.remove(); }
+  mapInst = L.map("propertyMap").setView(fallbackCoords, 13);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>'
+  }).addTo(mapInst);
+
+  let coords = fallbackCoords;
+  let mapLabel = address || city;
+
+  // try Nominatim geocoding with full address
+  // builds query: "address, city, India"
+  const query = [address, city, "India"].filter(Boolean).join(", ");
+  try {
+    const geoRes = await fetch(
+      "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+      encodeURIComponent(query),
+      { headers: { "Accept-Language": "en" } }
+    );
+    const geoData = await geoRes.json();
+    if (geoData && geoData.length > 0) {
+      coords   = [parseFloat(geoData[0].lat), parseFloat(geoData[0].lon)];
+      mapLabel = geoData[0].display_name || mapLabel;
+      // fly to exact location
+      mapInst.setView(coords, 15);
+    }
+  } catch(e) {
+    console.log("Geocoding failed, using city coords");
+  }
+
+  // property marker
+  L.marker(coords, {icon})
+    .addTo(mapInst)
+    .bindPopup("<b>This Property</b><br>" + (address || city))
+    .openPopup();
+
+  // nearby markers
+  L.marker([coords[0]+.009, coords[1]+.007], {
+    icon: L.divIcon({html:"✈️", iconSize:[22,22], className:""})
+  }).addTo(mapInst).bindPopup("Airport — " + nb.airport);
+
+  L.marker([coords[0]-.003, coords[1]-.004], {
+    icon: L.divIcon({html:"🚂", iconSize:[22,22], className:""})
+  }).addTo(mapInst).bindPopup("Railway — " + nb.railway);
+
+  // nearby grid
+  document.getElementById("nearbyGrid").innerHTML = `
+    <div class="nearby-item"><div class="nb-icon">✈️</div><div><div class="nb-lbl">Airport</div><div class="nb-val">${nb.airport}</div></div></div>
+    <div class="nearby-item"><div class="nb-icon">🚂</div><div><div class="nb-lbl">Railway Station</div><div class="nb-val">${nb.railway}</div></div></div>
+    <div class="nearby-item"><div class="nb-icon">🏥</div><div><div class="nb-lbl">Hospital</div><div class="nb-val">${nb.hospital}</div></div></div>
+    <div class="nearby-item"><div class="nb-icon">🏫</div><div><div class="nb-lbl">School</div><div class="nb-val">${nb.school}</div></div></div>`;
+
+  const r = nb.rating;
+  document.getElementById("areaStars").textContent   = "★".repeat(Math.floor(r)) + "☆".repeat(5 - Math.floor(r));
+  document.getElementById("areaRating").textContent  = r.toFixed(1);
+  document.getElementById("landmarksList").innerHTML = nb.landmarks.map(([n,d,ic]) =>
+    `<div class="lm-row"><div class="lm-left"><span>${ic}</span><span>${n}</span></div><span class="lm-dist">${d}</span></div>`
+  ).join("");
+}
+
+function getWLKey() {
+  const u = JSON.parse(localStorage.getItem("user"));
+  return "wishlist_" + (u ? u._id : "guest");
+}
+
+function toggleWL() {
+  let wl  = JSON.parse(localStorage.getItem(getWLKey())) || [];
+  const btn = document.getElementById("wlBtn");
+  if (wl.includes(currentId)) {
+    wl = wl.filter(x => x !== currentId);
+    btn.textContent = "☆"; btn.classList.remove("active");
+    showToast("Removed from wishlist");
+  } else {
+    wl.push(currentId);
+    btn.textContent = "★"; btn.classList.add("active");
+    showToast("⭐ Saved to wishlist!");
+  }
+  localStorage.setItem(getWLKey(), JSON.stringify(wl));
+}
+
+function goto(id) {
+  localStorage.setItem("selectedPropertyId", String(id));
+  localStorage.setItem("selectedProperty",   String(id));
+  window.location.reload();
+}
+function viewDetails(id) { goto(id); }
+
+/* ══ DRAG 360 ══ */
+function makeDrag(wId, sId) {
+  const wrap=document.getElementById(wId), strip=document.getElementById(sId);
+  if(!wrap||!strip) return;
+  let dn=false, sx=0, off=0;
+  const max=()=>wrap.offsetWidth*1.5;
+  wrap.addEventListener("mousedown", e=>{dn=true;sx=e.clientX-off;});
+  wrap.addEventListener("touchstart",e=>{dn=true;sx=e.touches[0].clientX-off;},{passive:true});
+  document.addEventListener("mousemove", e=>{if(!dn)return;off=Math.max(-max(),Math.min(0,e.clientX-sx));strip.style.transform=`translateX(${off}px)`;});
+  document.addEventListener("touchmove", e=>{if(!dn)return;off=Math.max(-max(),Math.min(0,e.touches[0].clientX-sx));strip.style.transform=`translateX(${off}px)`;},{passive:true});
+  document.addEventListener("mouseup", ()=>dn=false);
+  document.addEventListener("touchend",()=>dn=false);
+}
+
+function open360Modal(){ document.getElementById("modal360").classList.add("open"); }
+function close360Modal(){ document.getElementById("modal360").classList.remove("open"); }
+
+function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2800); }
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const fb=document.getElementById("filterBtn"), fd=document.getElementById("filterDropdown");
+  if(fb&&fd){ fb.addEventListener("click",e=>{e.stopPropagation();fd.style.display=fd.style.display==="block"?"none":"block";}); document.addEventListener("click",()=>fd.style.display="none"); }
+
+  // load navbar avatar per user
+  const u = JSON.parse(localStorage.getItem("user"));
+  if (u) {
+    const av  = localStorage.getItem("avatar_" + u.email) || "a-1.png";
+    const nav = document.getElementById("navAvatar");
+    if (nav) nav.src = "assets/avatars/" + av;
+  }
+
+  // try to load from API first (MongoDB property), fallback to local
+  const savedId = localStorage.getItem("selectedPropertyId");
+  if (savedId) {
+    try {
+      const res  = await fetch("http://localhost:5500/properties/" + savedId);
+      const prop = await res.json();
+      if (prop && prop._id) {
+        // adapt API property to the format loadPage expects
+        prop.id       = prop._id;
+        prop.landlord = prop.landlordName || "Owner";
+        prop.price    = prop.displayPrice || prop.displayRent || ("Rs. " + prop.price);
+        prop.image    = prop.image ? "http://localhost:5500" + prop.image : "assets/images/property-1.jpg";
+        // store adapted prop for loadPage
+        localStorage.setItem("selectedProperty", JSON.stringify(prop));
+      }
+    } catch(e) {
+      console.log("API fetch failed, using local data");
+    }
+  }
+
+  loadPage().catch(console.error);
+  makeDrag("miniViewer","miniStrip");
+  makeDrag("modalViewer","modalStrip");
+});
+
+function loadNavbarAvatar(){
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if(!user) return;
+
+const avatar =
+localStorage.getItem("avatar_" + user.email) || "a-1.png";
+
+const nav = document.getElementById("navAvatar");
+
+if(nav){
+nav.src = "assets/avatars/" + avatar;
+}
+
+}
+document.addEventListener("DOMContentLoaded", loadNavbarAvatar);
+</script>
+
+<!-- CONTACT OWNER MODAL -->
+<div class="modal-ov" id="contactModal" onclick="closeContactModal(event)">
+  <div class="modal-box" style="background:#fff;max-width:460px;padding:28px" onclick="event.stopPropagation()">
+    <button class="modal-close" style="color:#333" onclick="closeContactModal()">✕</button>
+    <div class="modal-head" style="color:#1F4E5A;font-family:Arial,sans-serif;font-size:18px;font-weight:800;margin-bottom:16px">📞 Contact Owner</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #e4efee">
+      <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#2F6F73,#4fa3a5);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0">👤</div>
+      <div>
+        <div style="font-weight:700;color:#1F4E5A;font-size:15px" id="contactOwnerName">Owner</div>
+        <div style="font-size:12px;color:#6b8f8b">Verified Property Owner</div>
+      </div>
+    </div>
+    <div style="margin-bottom:11px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Your Name</label>
+      <input id="ct-name" type="text" placeholder="Your full name"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit">
+    </div>
+    <div style="margin-bottom:11px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Phone Number</label>
+      <input id="ct-phone" type="tel" placeholder="+91 98765 43210"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit">
+    </div>
+    <div style="margin-bottom:11px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Email</label>
+      <input id="ct-email" type="email" placeholder="your@email.com"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit">
+    </div>
+    <div style="margin-bottom:16px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Message</label>
+      <textarea id="ct-message" rows="3" placeholder="I am interested in this property..."
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit;resize:vertical"></textarea>
+    </div>
+    <button onclick="sendContactRequest()"
+      style="width:100%;padding:12px;background:linear-gradient(135deg,#2f6f73,#4fa3a5);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">
+      Send Request
+    </button>
+  </div>
+</div>
+
+<!-- BOOK A VISIT MODAL -->
+<div class="modal-ov" id="visitModal" onclick="closeVisitModal(event)">
+  <div class="modal-box" style="background:#fff;max-width:460px;padding:28px" onclick="event.stopPropagation()">
+    <button class="modal-close" style="color:#333" onclick="closeVisitModal()">✕</button>
+    <div class="modal-head" style="color:#1F4E5A;font-family:Arial,sans-serif;font-size:18px;font-weight:800;margin-bottom:16px">🗓 Book a Visit</div>
+    <div style="margin-bottom:11px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Your Name</label>
+      <input id="vt-name" type="text" placeholder="Your full name"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit">
+    </div>
+    <div style="margin-bottom:11px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Phone Number</label>
+      <input id="vt-phone" type="tel" placeholder="+91 98765 43210"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit">
+    </div>
+    <div style="margin-bottom:11px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Preferred Date</label>
+      <input id="vt-date" type="date"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit">
+    </div>
+    <div style="margin-bottom:16px">
+      <label style="display:block;font-size:11px;font-weight:700;color:#4a6f6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Preferred Time</label>
+      <select id="vt-time"
+        style="width:100%;padding:9px 12px;border:1.5px solid #cfe2df;border-radius:8px;font-size:13px;outline:none;font-family:inherit;background:#fff">
+        <option value="">Select time slot</option>
+        <option>10:00 AM – 11:00 AM</option>
+        <option>11:00 AM – 12:00 PM</option>
+        <option>12:00 PM – 1:00 PM</option>
+        <option>2:00 PM – 3:00 PM</option>
+        <option>3:00 PM – 4:00 PM</option>
+        <option>4:00 PM – 5:00 PM</option>
+        <option>5:00 PM – 6:00 PM</option>
+      </select>
+    </div>
+    <button onclick="sendVisitRequest()"
+      style="width:100%;padding:12px;background:linear-gradient(135deg,#2f6f73,#4fa3a5);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">
+      Confirm Visit
+    </button>
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://localhost:5500";
+
+// pre-fill modals with logged-in user details
+function prefillModals() {
+  const u = JSON.parse(localStorage.getItem("user"));
+  if (!u) return;
+  ["ct-name","vt-name"].forEach(id => { const el=document.getElementById(id); if(el) el.value = u.name || ""; });
+  const ctEmail = document.getElementById("ct-email");
+  if (ctEmail) ctEmail.value = u.email || "";
+}
+
+function openContactModal() {
+  prefillModals();
+  const prop = JSON.parse(localStorage.getItem("selectedProperty") || "{}");
+  const nameEl = document.getElementById("contactOwnerName");
+  if (nameEl) nameEl.textContent = prop.landlord || prop.landlordName || "Owner";
+  document.getElementById("contactModal").classList.add("open");
+}
+function closeContactModal(e) {
+  if (!e || e.target === document.getElementById("contactModal"))
+    document.getElementById("contactModal").classList.remove("open");
+}
+
+function openVisitModal() {
+  prefillModals();
+  // set min date to today
+  const dateEl = document.getElementById("vt-date");
+  if (dateEl) dateEl.min = new Date().toISOString().split("T")[0];
+  document.getElementById("visitModal").classList.add("open");
+}
+function closeVisitModal(e) {
+  if (!e || e.target === document.getElementById("visitModal"))
+    document.getElementById("visitModal").classList.remove("open");
+}
+
+async function sendContactRequest() {
+  const prop    = JSON.parse(localStorage.getItem("selectedProperty") || "{}");
+  const buyer   = JSON.parse(localStorage.getItem("user") || "{}");
+  const name    = document.getElementById("ct-name").value.trim();
+  const phone   = document.getElementById("ct-phone").value.trim();
+  const email   = document.getElementById("ct-email").value.trim();
+  const message = document.getElementById("ct-message").value.trim();
+
+  if (!name || !phone) { showToast("Name and phone are required"); return; }
+
+  try {
+    const res = await fetch(API_BASE + "/requests", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        propertyId:    prop._id || prop.id,
+        buyerName:     name,
+        buyerEmail:    email || buyer.email,
+        buyerPhone:    phone,
+        message:       message || "I am interested in this property"
+      })
+    });
+
+    if (res.ok) {
+      closeContactModal();
+      showToast("✓ Contact request sent to owner!");
+    } else {
+      showToast("Failed to send. Try again.");
+    }
+  } catch (err) {
+    showToast("Server error. Try again.");
+  }
+}
+
+async function sendVisitRequest() {
+  const prop  = JSON.parse(localStorage.getItem("selectedProperty") || "{}");
+  const name  = document.getElementById("vt-name").value.trim();
+  const phone = document.getElementById("vt-phone").value.trim();
+  const date  = document.getElementById("vt-date").value;
+  const time  = document.getElementById("vt-time").value;
+
+  if (!name || !phone || !date || !time) {
+    showToast("Please fill all visit details");
+    return;
+  }
+
+  // send as a contact request with visit details in message
+  try {
+    const res = await fetch(API_BASE + "/requests", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        propertyId:    prop._id || prop.id,
+        buyerName:     name,
+        buyerPhone:    phone,
+        buyerEmail:    JSON.parse(localStorage.getItem("user") || "{}").email || "",
+        message:       "Visit Request — Date: " + date + " | Time: " + time
+      })
+    });
+
+    if (res.ok) {
+      closeVisitModal();
+      showToast("🗓 Visit booked! Owner will confirm shortly.");
+    } else {
+      showToast("Failed to book. Try again.");
+    }
+  } catch (err) {
+    showToast("Server error. Try again.");
+  }
+}
+
+function buyerLogout() {
+  localStorage.removeItem("user");
+  localStorage.removeItem("userRole");
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

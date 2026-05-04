@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Landlord Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/landlord.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Landlord</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn active" href="landlord-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn" href="landlord-properties.html">My Properties</a></li>
+      <li><a class="nav-btn" href="landlord-add-property.html">+ Add Property</a></li>
+      <li><a class="nav-btn" href="landlord-requests.html">
+        Requests <span class="nav-dot" id="req-dot" style="display:none"></span>
+      </a></li>
+      <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+      <li><a class="nav-btn" href="landlord-profile.html">Profile</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-header">
+    <h1 id="welcome-msg">Welcome back!</h1>
+    <p>Here's an overview of your property portfolio</p>
+  </div>
+
+  <!-- STAT GRID -->
+  <div class="stat-grid">
+    <div class="stat-card teal">
+      <div class="stat-icon">🏠</div>
+      <div class="stat-val" id="stat-total">—</div>
+      <div class="stat-label">Total Listings</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon">✅</div>
+      <div class="stat-val" id="stat-approved">—</div>
+      <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-val" id="stat-pending">—</div>
+      <div class="stat-label">Pending Review</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon">📩</div>
+      <div class="stat-val" id="stat-requests">—</div>
+      <div class="stat-label">Contact Requests</div>
+    </div>
+  </div>
+
+  <!-- RECENT PROPERTIES -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <h2>My Recent Properties</h2>
+      <a class="section-arrow" href="landlord-properties.html">View All →</a>
+    </div>
+    <div class="listing-container" id="recent-properties">
+      <div class="empty-state">
+        <div class="es-icon">⏳</div>
+        <div class="es-text">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT REQUESTS -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <h2>Recent Contact Requests</h2>
+      <a class="section-arrow" href="landlord-requests.html">View All →</a>
+    </div>
+    <div class="card-box">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Buyer</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Property</th>
+              <th>Message</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recent-requests">
+            <tr><td colspan="6">
+              <div class="empty-state">
+                <div class="es-icon">⏳</div>
+                <div class="es-text">Loading...</div>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/landlord-dashboard.js"></script>
+</body>
+</html>

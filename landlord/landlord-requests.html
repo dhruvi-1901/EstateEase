@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateEase — Contact Requests</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/landlord.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">EstateEase <span>Landlord</span></div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" href="landlord-dashboard.html">Dashboard</a></li>
+      <li><a class="nav-btn" href="landlord-properties.html">My Properties</a></li>
+      <li><a class="nav-btn" href="landlord-add-property.html">+ Add Property</a></li>
+      <li><a class="nav-btn active" href="landlord-requests.html">Requests</a></li>
+      <li><a class="nav-btn" href="market-price.html">Market Prices</a></li>
+      <li><a class="nav-btn" href="landlord-profile.html">Profile</a></li>
+      <li><button class="nav-btn logout" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>Contact Requests</h1>
+    <p>Buyers interested in your properties</p>
+  </div>
+
+  <div class="filters">
+    <select onchange="filterRequests(this.value)">
+      <option value="all">All Requests</option>
+      <option value="unread">Unread</option>
+      <option value="read">Read</option>
+    </select>
+    <input class="filter-input" type="text"
+      placeholder="Search by buyer name or property…"
+      oninput="searchRequests(this.value)">
+  </div>
+
+  <div class="card-box" style="margin:16px 30px 40px">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Buyer</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Property</th>
+            <th>Message</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="requests-tbody">
+          <tr><td colspan="7">
+            <div class="empty-state">
+              <div class="es-icon">⏳</div>
+              <div class="es-text">Loading requests...</div>
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand"><h3>EstateEase</h3><p>Your trusted land &amp; property platform.</p></div>
+      <div class="footer-links"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">© 2026 EstateEase. All rights reserved.</div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="../js/landlord-requests.js"></script>
+</body>
+</html>
